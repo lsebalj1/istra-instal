@@ -1,0 +1,4 @@
+# TODO: zamijeniti stvarnim kontaktom prije objave
+Contact: mailto:TODO@istra-instal.example
+Expires: 2027-11-23T00:00:00.000Z
+Preferred-Languages: hr, en

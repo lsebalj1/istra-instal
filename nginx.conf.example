@@ -1,0 +1,24 @@
+# Samo ako se hosta na vlastitom nginx-u (http blok). Na Cloudflare/Netlify koristiti _headers + WAF pravila.
+limit_req_zone  $binary_remote_addr zone=site:10m rate=10r/s;
+limit_conn_zone $binary_remote_addr zone=conn:10m;
+server {
+  listen 443 ssl http2;
+  server_name _;
+  root /var/www/istra-instal;
+  limit_req  zone=site burst=20 nodelay;  limit_req_status  429;
+  limit_conn conn 20;                     limit_conn_status 429;
+  client_body_timeout 10s; client_header_timeout 10s; send_timeout 10s; keepalive_timeout 15s;
+  client_max_body_size 1k; client_header_buffer_size 1k; large_client_header_buffers 2 4k;
+  server_tokens off;
+  add_header Content-Security-Policy "default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options DENY always;
+  add_header Referrer-Policy no-referrer always;
+  if ($request_method !~ ^(GET|HEAD)$) { return 405; }
+  access_log /var/log/nginx/access.log; # logrotate: rotate 30 dana (GDPR)
+  location / { try_files $uri $uri/ =404; }
+  location ^~ /.well-known/ { allow all; }   # ^~ mora prije regexa, inače ga regex ispod blokira
+  location ~ /\. { deny all; }
+  location ^~ /_to_delete/ { return 404; }
+}
