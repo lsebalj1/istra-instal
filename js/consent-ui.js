@@ -5,12 +5,12 @@ import { cookieBanner } from './components/cookie-banner.js';
 export function initConsent() {
   const el = document.getElementById('consent');
   const base = document.documentElement.dataset.base || '';
-  const show = () => { el.innerHTML = String(cookieBanner(base)); el.querySelector('button').focus(); };
-  if (!getConsent()) show();
+  const show = (focus) => { el.innerHTML = String(cookieBanner(base)); if (focus) el.querySelector('button').focus(); };
+  if (!getConsent()) show(false);
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-consent],[data-action="cookie-settings"]');
     if (!t) return;
-    if (t.dataset.action) return show();
+    if (t.dataset.action) return show(true);
     setConsent(t.dataset.consent === 'yes');
     el.innerHTML = '';
   });

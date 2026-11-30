@@ -30,7 +30,17 @@ export const site = {
     { label: '091 506 7912', href: 'tel:+385915067912' },
     { label: '091 541 5530', href: 'tel:+385915415530' },
   ],
+  company: {
+    legalName: 'ISTRA INSTAL društvo s ograničenom odgovornošću za instalacijske radove',
+    shortName: 'ISTRA INSTAL d.o.o.',
+    street: 'Grubići 5', postalCode: '52440', city: 'Vižinada', country: 'Hrvatska',
+    oib: '46963968303', mbs: '130098345', court: 'Trgovački sud u Pazinu', director: 'Manuel Mačinić',
+    capital: '2.654,46 EUR, uplaćen u cijelosti',
+    iban: 'HR9523600001102824252', bank: 'Zagrebačka banka d.d., Zagreb',
+    email: 'istraads@gmail.com',
+  },
   instagram: 'https://www.instagram.com/istra_instal/',
+  facebook: 'https://www.facebook.com/profile.php?id=61597077838680',
   credit: { name: 'IstraAds', href: 'https://istraads.com/' },
   year: 2026,
   // --- SEO/GEO ---

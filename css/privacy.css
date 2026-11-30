@@ -1,19 +1,65 @@
-/* Stilovi pogleda "privatnost" — sve scopeano pod .legal da ne diraju početnu */
+/* Pogledi izvan početne (usluge, područje rada, pravne stranice, privatnost). Sve scopeano pod .legal. */
 #app{outline:none}
-body[data-page=privatnost],body[data-page=svc]{background:#f5f8fa;color:#27313b;font:16px/1.8 "Segoe UI",Arial,sans-serif}
-.legal header,.legal main,.legal footer{max-width:840px;margin:auto;padding:28px 24px}
-.legal header{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid #dce3e7}
-.legal-brand{font:36px Georgia,serif;text-decoration:none}
+body[data-page=privatnost],body[data-page=svc]{background:linear-gradient(180deg,#dceafa 0,#eef4fb 420px,#f5f8fa 100%) fixed;color:#27313b;font:16px/1.75 "Segoe UI",Arial,sans-serif}
+body[data-page=svc]{display:flex;flex-direction:column;min-height:100vh}
+body[data-page=privatnost] #app{display:flex;flex-direction:column;min-height:100vh}
+.legal{flex:1}
+
+/* zaglavlje */
+.legal header{max-width:920px;margin:0 auto;padding:26px 24px 8px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.legal a.legal-brand{display:inline-flex;align-items:center;gap:11px;font:400 clamp(30px,4vw,40px)/1 Arial,Helvetica,sans-serif;letter-spacing:-.035em;color:#3d4056;text-decoration:none}
+.legal-brand:before{content:"";width:6px;height:.8em;background:#95b918;border-radius:1px;transform:skewY(-18deg)}
+.legal header nav{display:flex;gap:8px;flex-wrap:wrap}
+.legal header nav a{padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);color:#2f4309;text-decoration:none;font-size:15px;font-weight:600;transition:background .16s}
+.legal header nav a:hover{background:#fff}
+
+/* kartica sadržaja */
+.legal main{max-width:920px;margin:18px auto 56px;padding:clamp(24px,4.5vw,52px);background:#fff;border-radius:16px;box-shadow:0 10px 44px rgba(44,67,85,.09);width:calc(100% - 32px)}
 .legal a{color:#445d14;text-underline-offset:4px}
-.legal h1{font-size:clamp(30px,5vw,42px);font-weight:700;line-height:1.2;letter-spacing:normal;color:inherit;margin:18px 0}
-.legal h1:after{display:none}
-.legal h2{font-size:21px;line-height:1.4;margin-top:32px}
-.legal .notice{padding:18px 22px;border-left:4px solid #94ba16;background:#edf2e5}
+.legal a:hover{color:#2f4309}
+.legal h1{font-size:clamp(30px,4.6vw,46px);font-weight:900;line-height:1.08;letter-spacing:-.035em;color:#374e0b;margin:0 0 22px}
+.legal h1:after{content:"";display:block;width:58px;height:5px;background:#94ba16;margin-top:20px}
+.legal h2{display:flex;align-items:center;gap:11px;font-size:21px;line-height:1.35;color:#374e0b;margin:38px 0 12px}
+.legal h2:before{content:"";flex-shrink:0;width:7px;height:7px;background:#739514}
+.legal p{margin:0 0 14px}
+.legal .lead{font-size:clamp(18px,2.2vw,21px);line-height:1.6;color:#33414f;margin-bottom:8px}
 .legal .date{font-size:14px;color:#596672}
+.legal .notice{padding:16px 20px;border-left:4px solid #94ba16;background:#f3f8e6;border-radius:0 8px 8px 0}
+
+/* liste */
 .legal li{margin-bottom:7px}
-.legal footer{border-top:1px solid #dce3e7;font-size:14px;text-align:center}
-.legal a:focus-visible{outline:3px solid #94ba16;outline-offset:4px}
-@media(max-width:640px){.legal header{align-items:flex-start}.legal main{padding-top:20px}.legal-brand{font-size:30px}}
-.legal .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}.legal .chips li{margin:0;padding:2px 12px;background:#edf2e5;border-radius:4px}
-.legal .cta{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.legal header nav{display:flex;gap:20px;flex-wrap:wrap}
+.legal ul.tiles,.legal ul.pills,.legal ul.chips{list-style:none;padding:0;margin:14px 0}
+.legal ul.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.legal ul.tiles li{margin:0;padding:14px 18px;background:#f3f8e6;border-left:4px solid #94ba16;border-radius:6px;font-weight:500}
+.legal ul.chips,.legal ul.pills{display:flex;flex-wrap:wrap;gap:8px}
+.legal ul.chips li{margin:0;padding:4px 14px;background:#edf2e5;border-radius:999px;font-size:15px;color:#33410d}
+.legal ul.pills li{margin:0}
+.legal ul.pills a{display:inline-block;padding:7px 16px;border:1px solid #cfdcb0;border-radius:999px;text-decoration:none;font-weight:600;background:#fff;transition:background .16s}
+.legal ul.pills a:hover{background:#f3f8e6}
+
+/* kontakt / telefoni */
+.legal .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.legal a.phone{color:#26313c;text-decoration:none;background:#f3f8e6;border:1px solid #d5dfc1;box-shadow:none;font-size:22px;padding:11px 18px}
+.legal a.phone:hover{background:#e9f2d2;transform:none}
+
+/* podaci o tvrtki */
+.legal dl{margin:12px 0 22px;border-top:1px solid #e3ebd2}
+.legal dl>div,.legal dl{display:grid}
+.legal dl{grid-template-columns:minmax(150px,max-content) 1fr;column-gap:32px}
+.legal dt,.legal dd{padding:11px 0;border-bottom:1px solid #e3ebd2;margin:0}
+.legal dt{font-weight:600;color:#3d4a2a}
+.legal dd{overflow-wrap:anywhere}
+
+/* područje rada */
+.legal .area-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin:18px 0}
+.legal .area-grid section{padding:16px 20px;background:#f7faf0;border:1px solid #e0e9cb;border-radius:10px}
+.legal .area-grid h2{margin:0 0 6px;font-size:19px}
+.legal .area-grid p{margin:0;font-size:15px;line-height:1.7}
+
+.legal a:focus-visible,.legal header nav a:focus-visible{outline:3px solid #94ba16;outline-offset:4px}
+@media(max-width:640px){
+  .legal header{padding:20px 16px 4px}
+  .legal main{margin:14px auto 40px;width:calc(100% - 20px)}
+  .legal dl{grid-template-columns:1fr}.legal dt{border-bottom:0;padding-bottom:0}.legal dd{padding-top:2px}
+  .legal a.phone{font-size:20px}
+}

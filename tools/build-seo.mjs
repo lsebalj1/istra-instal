@@ -29,13 +29,13 @@ const ld = {
     { '@type': 'WebSite', '@id': url + '#website', url, name: 'Istra Instal', inLanguage: 'hr', publisher: { '@id': url + '#business' } },
     {
       '@type': ['HomeAndConstructionBusiness', 'HVACBusiness', 'Electrician', 'Plumber'],
-      '@id': url + '#business', name: 'Istra Instal', url, description: desc, image: img, telephone: phones,
-      address: { '@type': 'PostalAddress', addressLocality: g.locality, addressRegion: g.region, addressCountry: g.country },
+      '@id': url + '#business', name: 'Istra Instal', legalName: site.company.legalName, taxID: site.company.oib, email: site.company.email, url, description: desc, image: img, telephone: phones,
+      address: { '@type': 'PostalAddress', streetAddress: site.company.street, postalCode: site.company.postalCode, addressLocality: g.locality, addressRegion: g.region, addressCountry: g.country },
       geo: { '@type': 'GeoCoordinates', latitude: g.lat, longitude: g.lon },
       areaServed,
       knowsAbout: site.services.map((s) => s.name),
       hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Usluge', itemListElement: site.services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: `${url}usluge/${s.slug}/`, areaServed: site.areaServed } })) },
-      sameAs: [site.instagram],
+      sameAs: [site.instagram, site.facebook],
     },
   ],
 };
@@ -123,6 +123,19 @@ write('podrucje-rada/index.html', doc({
 }));
 pages.push('podrucje-rada/');
 
+const legalPages = [
+  ['pravne-informacije/', T.legalTitle(), T.legalDesc(), 'Podaci o tvrtki', T.legalPage('../')],
+  ['prigovori/', T.complaintsTitle(), T.complaintsDesc(), 'Prigovori potrošača', T.complaintsPage('../')],
+];
+for (const [path, t, d, name, body] of legalPages) {
+  write(path + 'index.html', doc({
+    base: '../', t, d, path,
+    ldGraph: [{ '@type': 'WebPage', name, url: url + path, inLanguage: 'hr', about: { '@id': url + '#business' } }, crumbs([['Početna', url], [name, url + path]])],
+    body,
+  }));
+  pages.push(path);
+}
+
 // ---------- robots, sitemap, llms ----------
 const bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended'];
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /_to_delete/\n\n# AI tražilice i asistenti (GEO) — izričito dopušteni. Za zabranu treniranja ukloniti GPTBot, ClaudeBot, Google-Extended, Applebot-Extended.\n${bots.map((b) => `User-agent: ${b}\nAllow: /\n`).join('\n')}\nSitemap: ${url}sitemap.xml\n`);
@@ -140,7 +153,14 @@ ${site.services.map((s) => `- [${s.name}](${url}usluge/${s.slug}/): ${s.lead}`).
 
 ## Kontakt
 ${site.phones.map((p) => `- Telefon: ${p.label} (${p.href.replace('tel:', '')})`).join('\n')}
+- E-pošta: ${site.company.email}
 - Instagram: ${site.instagram}
+- Facebook: ${site.facebook}
+
+## Tvrtka
+- ${site.company.legalName}, ${site.company.street}, ${site.company.postalCode} ${site.company.city}, OIB ${site.company.oib}
+- [Podaci o tvrtki](${url}pravne-informacije/)
+- [Prigovori potrošača](${url}prigovori/)
 
 ## English
 Istra Instal is a Croatian trade business based in Vižinada, Istria, offering work at height (aerial lift), air conditioning, electrical installations, plumbing and underfloor heating in ${site.areas.map((a) => a.name).join(', ')} and surrounding areas. Phone: ${phones.join(', ')}.
