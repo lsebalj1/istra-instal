@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { site } = await import(join(root, 'js/data.js'));
-const home = (await import(join(root, 'js/views/home.js'))).default;
+const homeView = (await import(join(root, 'js/views/home.js'))).default;
+const privacyView = (await import(join(root, 'js/views/privacy.js'))).default;
+const home = homeView;
 const T = await import(join(root, 'tools/templates.mjs'));
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const write = (p, s) => { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), s); };
@@ -18,6 +20,8 @@ const favicon = page.match(/<link rel="icon" [^>]*>/)[0];
 const url = site.url.replace(/\/$/, '') + '/';
 const img = url + 'assets/istra-instal.webp';
 const g = site.geo;
+import { L as L0x } from '../js/i18n/index.js';
+const L0 = L0x.hr;
 const phones = site.phones.map((p) => p.href.replace('tel:', ''));
 const areaServed = [{ '@type': 'AdministrativeArea', name: site.areaServed }, ...site.areas.map((a) => ({ '@type': 'City', name: a.name }))];
 if (url.includes('TODO')) console.warn('UPOZORENJE: site.url u js/data.js je još placeholder.');
@@ -34,14 +38,14 @@ const ld = {
       geo: { '@type': 'GeoCoordinates', latitude: g.lat, longitude: g.lon },
       areaServed,
       knowsAbout: site.services.map((s) => s.name),
-      hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Usluge', itemListElement: site.services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: `${url}usluge/${s.slug}/`, areaServed: site.areaServed } })) },
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Usluge', itemListElement: site.services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: `${url}${L0x.hr.paths.svc}${s.slug}/`, areaServed: site.areaServed } })) },
       sameAs: [site.instagram, site.facebook],
     },
   ],
 };
-const og = (t, d, u) => `
+const og = (t, d, u, Tl = L0) => `
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="${site.locale}">
+  <meta property="og:locale" content="${Tl.locale}">
   <meta property="og:site_name" content="Istra Instal">
   <meta property="og:title" content="${esc(t)}">
   <meta property="og:description" content="${esc(d)}">
@@ -49,12 +53,12 @@ const og = (t, d, u) => `
   <meta property="og:image" content="${img}">
   <meta property="og:image:width" content="1677">
   <meta property="og:image:height" content="938">
-  <meta property="og:image:alt" content="Radnik u košari autodizalice Istra Instal pri radu na kući.">
+  <meta property="og:image:alt" content="${esc(Tl.sceneAlt)}">
   <meta name="twitter:card" content="summary_large_image">`;
 const ROBOTS = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
 const seo = `
   <link rel="canonical" href="${url}">
-  <link rel="alternate" hreflang="hr" href="${url}">
+${['hr','en','de','it','sl'].map((l) => `  <link rel="alternate" hreflang="${l}" href="${url}${L0x[l].paths.home}">`).join('\n')}
   <link rel="alternate" hreflang="x-default" href="${url}">
   <meta name="robots" content="${ROBOTS}">${og(title, desc, url)}
   <meta name="geo.region" content="${g.regionCode}">
@@ -72,9 +76,19 @@ swap('seo', seo);
 swap('prerender', '\n' + String(home()) + '\n    ');
 write('index.html', page);
 
-// ---------- statične stranice ----------
-const doc = ({ base, t, d, path, ldGraph, body }) => `<!DOCTYPE html>
-<html lang="hr" data-base="${base}">
+// ---------- statične stranice (sve jezike) ----------
+import { langs, L, makeCtx, pagePath } from '../js/i18n/index.js';
+const abs = (lang, key, svc) => url + pagePath(lang, key, svc);
+const exists = (lang, key) => !(lang === 'hr' && (key === 'privacy' || key === 'home'));
+const altLinks = (key, svc) => {
+  const ls = langs.filter((l) => (key === 'home' ? true : exists(l, key)));
+  const x = ls.includes('hr') ? 'hr' : 'en';
+  return ls.map((l) => `  <link rel="alternate" hreflang="${l}" href="${abs(l, key, svc)}">`).join('\n') + `\n  <link rel="alternate" hreflang="x-default" href="${abs(x, key, svc)}">`;
+};
+const doc = ({ ctx, t, d, ldGraph, body, home }) => {
+  const path = ctx.from, u = url + path;
+  return `<!DOCTYPE html>
+<html lang="${ctx.T.htmlLang}" data-base="${ctx.base}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -82,60 +96,50 @@ const doc = ({ base, t, d, path, ldGraph, body }) => `<!DOCTYPE html>
   <title>${esc(t)}</title>
   <meta name="description" content="${esc(d)}">
   ${favicon}
-  <link rel="canonical" href="${url}${path}">
-  <link rel="alternate" hreflang="hr" href="${url}${path}">
-  <meta name="robots" content="${ROBOTS}">${og(t, d, url + path)}
+  <link rel="canonical" href="${u}">
+${altLinks(ctx.key, ctx.svc)}
+  <meta name="robots" content="${ROBOTS}">${og(t, d, u, ctx.T)}
   <meta name="geo.region" content="${g.regionCode}">
   <meta name="geo.placename" content="${g.locality}">
-  <link rel="stylesheet" href="${base}css/style.css">
-  <link rel="stylesheet" href="${base}css/privacy.css">
+  ${home ? `<link rel="preload" as="image" href="${ctx.base}assets/istra-instal.webp" type="image/webp">\n  ` : ''}<link rel="stylesheet" href="${ctx.base}css/style.css">
+  <link rel="stylesheet" href="${ctx.base}css/privacy.css">
   <script type="application/ld+json">${json({ '@context': 'https://schema.org', '@graph': ldGraph })}</script>
-  <script type="module" src="${base}js/static.js"></script>
+  <script type="module" src="${ctx.base}js/static.js"></script>
 </head>
-<body data-page="svc">
-${String(body)}
+<body${home ? '' : ' data-page="svc"'}>
+${home ? `<div id="app">${String(body)}</div>` : String(body)}
   <div id="consent"></div>
 </body>
 </html>
 `;
+};
 const crumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
 const provider = { '@type': 'LocalBusiness', name: 'Istra Instal', url, telephone: phones };
 const pages = [];
-for (const s of site.services) {
-  const path = `usluge/${s.slug}/`;
-  write(path + 'index.html', doc({
-    base: '../../', t: T.serviceTitle(s), d: T.serviceDesc(s), path,
-    ldGraph: [
-      { '@type': 'Service', name: s.name, serviceType: s.name, description: s.lead, url: url + path, inLanguage: 'hr', provider, areaServed },
-      crumbs([['Početna', url], [s.name, url + path]]),
-    ],
-    body: T.servicePage(s, '../../'),
-  }));
-  pages.push(path);
+const groups = [{ key: 'home' }, ...T.servicesOf(makeCtx('hr', 'home')).map((x) => ({ key: 'svc', svc: x.slug })), { key: 'area' }, { key: 'legal' }, { key: 'complaints' }, { key: 'privacy' }];
+const pageName = (Tl, key) => ({ area: Tl.nav.area, legal: Tl.legal.h1, complaints: Tl.complaints.h1, privacy: Tl.privacyH1 }[key]);
+for (const lang of langs) {
+  for (const { key, svc } of groups) {
+    if (lang === 'hr' && (key === 'home' || key === 'privacy')) continue;
+    const ctx = makeCtx(lang, key, svc), Tl = ctx.T, m = T.meta(ctx), u = url + ctx.from;
+    const homeUrl = url + Tl.paths.home;
+    let ldGraph, body;
+    if (key === 'home') {
+      ldGraph = [{ '@type': 'WebPage', name: m.t, url: u, inLanguage: lang, about: { '@id': url + '#business' } }];
+      body = homeView(ctx);
+    } else if (key === 'svc') {
+      const sv = Tl.services[svc];
+      ldGraph = [{ '@type': 'Service', name: sv.name, serviceType: sv.name, description: sv.lead, url: u, inLanguage: lang, provider, areaServed }, crumbs([[Tl.crumbHome, homeUrl], [sv.name, u]])];
+      body = T.servicePage(ctx);
+    } else {
+      const name = pageName(Tl, key);
+      ldGraph = [{ '@type': 'WebPage', name, url: u, inLanguage: lang, about: { '@id': url + '#business' } }, crumbs([[Tl.crumbHome, homeUrl], [name, u]])];
+      body = { area: T.areaPage, legal: T.legalPage, complaints: T.complaintsPage, privacy: privacyView }[key](ctx);
+    }
+    write(ctx.from + 'index.html', doc({ ctx, t: m.t, d: m.d, ldGraph, body, home: key === 'home' }));
+    pages.push(ctx.from);
+  }
 }
-write('podrucje-rada/index.html', doc({
-  base: '../', t: T.areaTitle(), d: T.areaDesc(), path: 'podrucje-rada/',
-  ldGraph: [
-    { '@type': 'WebPage', name: 'Područje rada', url: url + 'podrucje-rada/', inLanguage: 'hr', about: { '@id': url + '#business' } },
-    crumbs([['Početna', url], ['Područje rada', url + 'podrucje-rada/']]),
-  ],
-  body: T.areaPage('../'),
-}));
-pages.push('podrucje-rada/');
-
-const legalPages = [
-  ['pravne-informacije/', T.legalTitle(), T.legalDesc(), 'Podaci o tvrtki', T.legalPage('../')],
-  ['prigovori/', T.complaintsTitle(), T.complaintsDesc(), 'Prigovori potrošača', T.complaintsPage('../')],
-];
-for (const [path, t, d, name, body] of legalPages) {
-  write(path + 'index.html', doc({
-    base: '../', t, d, path,
-    ldGraph: [{ '@type': 'WebPage', name, url: url + path, inLanguage: 'hr', about: { '@id': url + '#business' } }, crumbs([['Početna', url], [name, url + path]])],
-    body,
-  }));
-  pages.push(path);
-}
-
 // ---------- robots, sitemap, llms ----------
 const bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended'];
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /_to_delete/\n\n# AI tražilice i asistenti (GEO) — izričito dopušteni. Za zabranu treniranja ukloniti GPTBot, ClaudeBot, Google-Extended, Applebot-Extended.\n${bots.map((b) => `User-agent: ${b}\nAllow: /\n`).join('\n')}\nSitemap: ${url}sitemap.xml\n`);
@@ -143,7 +147,7 @@ const today = new Date().toISOString().slice(0, 10);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...pages].map((p) => `  <url><loc>${url}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('llms.txt', `# Istra Instal
 
-> Istra Instal je obrt iz Vižinade (Istarska županija, Hrvatska) za visinske radove, klima uređaje, elektroinstalacije, vodoinstalacije i podno grijanje. Radi u ${T.list(site.areas.map((a) => a.loc))} i okolici.
+> Istra Instal je obrt iz Vižinade (Istarska županija, Hrvatska) za visinske radove, klima uređaje, elektroinstalacije, vodoinstalacije i podno grijanje. Radi u ${L0x.hr.list(site.areas.map((a) => a.loc))} i okolici.
 
 ## Usluge
 ${site.services.map((s) => `- [${s.name}](${url}usluge/${s.slug}/): ${s.lead}`).join('\n')}
@@ -161,6 +165,9 @@ ${site.phones.map((p) => `- Telefon: ${p.label} (${p.href.replace('tel:', '')})`
 - ${site.company.legalName}, ${site.company.street}, ${site.company.postalCode} ${site.company.city}, OIB ${site.company.oib}
 - [Podaci o tvrtki](${url}pravne-informacije/)
 - [Prigovori potrošača](${url}prigovori/)
+
+## Languages
+${['en','de','it','sl'].map((l) => `- [${L0x[l].label}](${url}${L0x[l].paths.home})`).join('\n')}
 
 ## English
 Istra Instal is a Croatian trade business based in Vižinada, Istria, offering work at height (aerial lift), air conditioning, electrical installations, plumbing and underfloor heating in ${site.areas.map((a) => a.name).join(', ')} and surrounding areas. Phone: ${phones.join(', ')}.

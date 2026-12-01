@@ -5,7 +5,8 @@ import { cookieBanner } from './components/cookie-banner.js';
 export function initConsent() {
   const el = document.getElementById('consent');
   const base = document.documentElement.dataset.base || '';
-  const show = (focus) => { el.innerHTML = String(cookieBanner(base)); if (focus) el.querySelector('button').focus(); };
+  const lang = document.documentElement.lang || 'hr';
+  const show = (focus) => { el.innerHTML = String(cookieBanner(lang, base)); if (focus) el.querySelector('button').focus(); };
   if (!getConsent()) show(false);
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-consent],[data-action="cookie-settings"]');

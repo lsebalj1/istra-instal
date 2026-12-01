@@ -1,23 +1,25 @@
-import { html, raw } from '../lib/mini.js';
+import { html } from '../lib/mini.js';
 import { site } from '../data.js';
 import { phone } from '../components/phone.js';
 import { instagramButton } from '../components/instagram.js';
 import { facebookButton } from '../components/facebook.js';
 import { istriaMap } from '../components/istria-map.js';
-import { footer } from '../components/footer.js';
+import { footer, langSwitch } from '../components/footer.js';
+import { makeCtx } from '../i18n/index.js';
 
-export default () => html`
+export default (arg) => { const ctx = arg?.T ? arg : makeCtx('hr', 'home'), { T } = ctx; return html`
   <main class="hero">
-    <section class="content" aria-label="Istra Instal usluge i kontakt">
-      <p class="brand" aria-label="Istra Instal"><span class="brand-mark" aria-hidden="true"></span>${site.name}</p>
-      <h1><span>VISINSKI</span> <span>RADOVI</span></h1>
-      <ul class="services">${site.services.filter((s) => s.home).map((s) => html`<li><a href="./usluge/${s.slug}/">${s.name}</a></li>`)}</ul>
-      <div class="contacts" aria-label="Nazovite nas">
-        ${site.phones.map(phone)}
-        <div class="socials">${instagramButton(site.instagram)}${facebookButton(site.facebook)}</div>
+    ${langSwitch(ctx)}
+    <section class="content" aria-label="${T.heroAria}">
+      <p class="brand" aria-label="${T.brandAria}"><span class="brand-mark" aria-hidden="true"></span>${site.name}</p>
+      <h1><span>${T.h1[0]}</span>${T.h1[1] ? html` <span>${T.h1[1]}</span>` : ''}</h1>
+      <ul class="services">${site.services.filter((s) => s.home).map((s) => html`<li><a href="${ctx.link('svc', s.slug)}">${T.services[s.slug].name}</a></li>`)}</ul>
+      <div class="contacts" aria-label="${T.contactsAria}">
+        ${site.phones.map(phone(T))}
+        <div class="socials">${instagramButton(T, site.instagram)}${facebookButton(T, site.facebook)}</div>
       </div>
     </section>
-    ${istriaMap()}
-    <img class="scene" src="./assets/istra-instal.webp" alt="Ilustrativni prikaz radnika u košari autodizalice Istra Instal pri radu na kući." fetchpriority="high" width="1677" height="938">
+    ${istriaMap(T)}
+    <img class="scene" src="${ctx.base || './'}assets/istra-instal.webp" alt="${T.sceneAlt}" fetchpriority="high" width="1677" height="938">
   </main>
-  ${footer()}`;
+  ${footer(ctx)}`; };

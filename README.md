@@ -44,3 +44,7 @@ python -m http.server 8080
 ## Hosting
 
 Zaglavlja iz `_headers` rade na Cloudflare Pages i Netlify. Za vlastiti nginx vidi `nginx.conf.example`.
+
+## Jezici
+- hr (zadani, korijen `/`), en `/en/`, de `/de/`, it `/it/`, sl `/sl/` — statične stranice, prevedeni slugovi, hreflang, prekidač jezika u podnožju.
+- Tekstovi: `js/i18n/{hr,en,de,it,sl}.js`. Nakon izmjene: `node tools/build-seo.mjs`.

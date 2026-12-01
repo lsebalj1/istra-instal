@@ -24,5 +24,11 @@
 - [Podaci o tvrtki](https://TODO-DOMENA.hr/pravne-informacije/)
 - [Prigovori potrošača](https://TODO-DOMENA.hr/prigovori/)
 
+## Languages
+- [English](https://TODO-DOMENA.hr/en/)
+- [Deutsch](https://TODO-DOMENA.hr/de/)
+- [Italiano](https://TODO-DOMENA.hr/it/)
+- [Slovenščina](https://TODO-DOMENA.hr/sl/)
+
 ## English
 Istra Instal is a Croatian trade business based in Vižinada, Istria, offering work at height (aerial lift), air conditioning, electrical installations, plumbing and underfloor heating in Poreč, Novigrad, Vižinada, Vrsar, Tar-Vabriga, Višnjan, Motovun, Buje, Umag and surrounding areas. Phone: +385915067912, +385915415530.

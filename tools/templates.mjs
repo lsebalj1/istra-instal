@@ -1,117 +1,108 @@
-// Predlošci statičkih stranica (usluge, područje rada). Koristi isti html helper i komponente kao SPA.
-import { html } from '../js/lib/mini.js';
+// Predlošci statičkih stranica po jezicima. Koristi isti html helper i komponente kao SPA.
+import { html, raw } from '../js/lib/mini.js';
 import { site } from '../js/data.js';
 import { footer } from '../js/components/footer.js';
 import { phone } from '../js/components/phone.js';
+import { legalHeader } from '../js/views/privacy.js';
 
-export const list = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' i ' + a.at(-1));
 const sep = (nodes) => nodes.flatMap((n, i) => (i ? [', ', n] : [n]));
-export const nom = (n) => site.areas.slice(0, n).map((a) => a.name);
-export const loc = (n) => site.areas.slice(0, n).map((a) => a.loc);
-
-export const serviceTitle = (s) => `${s.name} ${nom(3).join(', ')} | Istra Instal`;
-export const serviceDesc = (s) => `${s.name} u ${list(loc(4))} te u široj okolici. Istra Instal, Vižinada. Nazovite ${site.phones[0].label}.`;
-export const areaTitle = () => `Područje rada: ${nom(5).join(', ')} i okolica | Istra Instal`;
-export const areaDesc = () => `Istra Instal iz Vižinade radi u ${list(loc(5))} i okolici: visinski radovi, klima uređaji, elektroinstalacije, vodoinstalacije i podno grijanje.`;
-
-const header = (base) => html`
-  <header>
-    <a class="legal-brand" href="${base}">istra instal</a>
-    <nav aria-label="Navigacija"><a href="${base}podrucje-rada/">Područje rada</a><a href="${base}">Početna stranica</a></nav>
-  </header>`;
-const contact = () => html`
-  <h2>Kontakt</h2>
-  <p>Nazovite za informacije i dogovor:</p>
-  <div class="cta">${site.phones.map(phone)}</div>`;
-
-export const servicePage = (s, base = '../../') => html`
+const A = (ctx) => ctx.T.areas;
+export const nom = (ctx, n) => A(ctx).slice(0, n);
+const svcs = (ctx) => site.services.map((s) => ({ ...s, ...ctx.T.services[s.slug], key: s.slug }));
+export const servicesOf = svcs;
+const contact = (ctx) => html`
+  <h2>${ctx.T.svc.contact}</h2>
+  <p>${ctx.T.svc.callUs}</p>
+  <div class="cta">${site.phones.map(phone(ctx.T))}</div>`;
+const shell = (ctx, main) => html`
   <div class="legal">
-    ${header(base)}
-    <main>
-      <h1>${s.name} u ${list(loc(3))}</h1>
+    ${legalHeader(ctx)}
+    <main>${main}</main>
+  </div>
+  ${footer(ctx)}`;
+
+// ---- meta ----
+export const meta = (ctx) => {
+  const { T } = ctx, M = T.meta, c = site.company, ph = site.phones[0].label;
+  const s = ctx.svc && T.services[ctx.svc];
+  return {
+    home: { t: M.home.title, d: M.home.desc(site.phones.map((p) => p.label)) },
+    svc: s && { t: M.svcTitle(s.name, T.names(nom(ctx, 3))), d: M.svcDesc(s.name, T.inList(A(ctx).slice(0, 4)), ph) },
+    area: { t: M.areaTitle(T.names(nom(ctx, 5))), d: M.areaDesc(T.inList(A(ctx).slice(0, 5))) },
+    legal: { t: M.legalTitle, d: M.legalDesc({ ...c, court: T.company.court }) },
+    complaints: { t: M.complaintsTitle, d: M.complaintsDesc(c) },
+    privacy: { t: M.privacyTitle, d: T.privacyH1 },
+  }[ctx.key];
+};
+
+export const servicePage = (ctx) => {
+  const { T } = ctx, s = svcs(ctx).find((x) => x.key === ctx.svc);
+  return shell(ctx, html`
+      <h1>${T.svc.h1(s.name, T.inList(A(ctx).slice(0, 3)))}</h1>
       <p class="lead">${s.lead}</p>
-      <h2>Što radimo</h2>
+      <h2>${T.svc.what}</h2>
       <ul class="tiles">${s.items.map((i) => html`<li>${i}</li>`)}</ul>
-      <h2>Gdje radimo</h2>
-      <p>Nalazimo se u Vižinadi, a radimo u ${list(site.areas.map((a) => a.loc))} i okolici Istre.</p>
-      <ul class="chips">${site.areas.map((a) => html`<li>${a.name}</li>`)}</ul>
-      <h2>Ostale usluge</h2>
-      <ul class="pills">${site.services.filter((o) => o.slug !== s.slug).map((o) => html`<li><a href="../${o.slug}/">${o.name}</a></li>`)}</ul>
-      ${contact()}
-    </main>
-  </div>
-  ${footer(base)}`;
+      <h2>${T.svc.where}</h2>
+      <p>${T.svc.based(T.inList(A(ctx)))}</p>
+      <ul class="chips">${A(ctx).map((a) => html`<li>${a.label || a.name}</li>`)}</ul>
+      <h2>${T.svc.others}</h2>
+      <ul class="pills">${svcs(ctx).filter((o) => o.key !== s.key).map((o) => html`<li><a href="${ctx.link('svc', o.key)}">${o.name}</a></li>`)}</ul>
+      ${contact(ctx)}`);
+};
 
-export const areaPage = (base = '../') => html`
-  <div class="legal">
-    ${header(base)}
-    <main>
-      <h1>Područje rada: ${list(nom(3))} i okolica</h1>
-      <p class="lead">Istra Instal iz Vižinade radi na području središnje i zapadne Istre. Ispod je pregled usluga po mjestima.</p>
-      <div class="area-grid">${site.areas.map((a) => html`
-        <section><h2>${a.name}</h2>
-        <p>U ${a.loc}: ${sep(site.services.map((s) => html`<a href="${base}usluge/${s.slug}/">${s.name}</a>`))}.</p></section>`)}</div>
-      ${contact()}
-    </main>
-  </div>
-  ${footer(base)}`;
+export const areaPage = (ctx) => {
+  const { T } = ctx;
+  return shell(ctx, html`
+      <h1>${T.area.h1(T.names(nom(ctx, 3)))}</h1>
+      <p class="lead">${T.area.lead}</p>
+      <div class="area-grid">${A(ctx).map((a) => html`
+        <section><h2>${a.label || a.name}</h2>
+        <p>${T.area.in(a)}: ${sep(svcs(ctx).map((s) => html`<a href="${ctx.link('svc', s.key)}">${s.name}</a>`))}.</p></section>`)}</div>
+      ${contact(ctx)}`);
+};
 
-// ---------- pravne stranice ----------
-const c = site.company;
-export const legalTitle = () => 'Podaci o tvrtki | Istra Instal';
-export const legalDesc = () => `${c.shortName}, ${c.street}, ${c.postalCode} ${c.city}. OIB ${c.oib}, MBS ${c.mbs}, ${c.court}.`;
-export const complaintsTitle = () => 'Prigovori potrošača | Istra Instal';
-export const complaintsDesc = () => `Kako podnijeti pisani prigovor tvrtki ${c.shortName}: e-poštom ili poštom. Odgovaramo u pisanom obliku u roku od 15 dana.`;
-
-export const legalPage = (base = '../') => html`
-  <div class="legal">
-    ${header(base)}
-    <main>
-      <h1>Podaci o tvrtki</h1>
+export const legalPage = (ctx) => {
+  const { T } = ctx, c = site.company, R = T.legal.rows;
+  return shell(ctx, html`
+      <h1>${T.legal.h1}</h1>
       <dl>
-        <dt>Tvrtka</dt><dd>${c.legalName}</dd>
-        <dt>Skraćena tvrtka</dt><dd>${c.shortName}</dd>
-        <dt>Sjedište</dt><dd>${c.street}, ${c.postalCode} ${c.city}, ${c.country}</dd>
-        <dt>OIB</dt><dd>${c.oib}</dd>
-        <dt>MBS</dt><dd>${c.mbs}</dd>
-        <dt>Nadležni sud</dt><dd>${c.court}</dd>
-        <dt>Direktor</dt><dd>${c.director}</dd>
-        <dt>Temeljni kapital</dt><dd>${c.capital}</dd>
-        <dt>IBAN</dt><dd>${c.iban}</dd>
-        <dt>Banka</dt><dd>${c.bank}</dd>
-        <dt>E-pošta</dt><dd><a href="mailto:${c.email}">${c.email}</a></dd>
-        <dt>Telefon</dt><dd>${sep(site.phones.map((p) => html`<a href="${p.href}">${p.label}</a>`))}</dd>
+        <dt>${R.name}</dt><dd>${c.legalName}</dd>
+        <dt>${R.short}</dt><dd>${c.shortName}</dd>
+        <dt>${R.seat}</dt><dd>${c.street}, ${c.postalCode} ${c.city}, ${T.company.country}</dd>
+        <dt>${R.oib}</dt><dd>${c.oib}</dd>
+        <dt>${R.mbs}</dt><dd>${c.mbs}</dd>
+        <dt>${R.court}</dt><dd>${T.company.court}</dd>
+        <dt>${R.director}</dt><dd>${c.director}</dd>
+        <dt>${R.capital}</dt><dd>${T.company.capital}</dd>
+        <dt>${R.iban}</dt><dd>${c.iban}</dd>
+        <dt>${R.bank}</dt><dd>${c.bank}</dd>
+        <dt>${R.email}</dt><dd><a href="mailto:${c.email}">${c.email}</a></dd>
+        <dt>${R.phone}</dt><dd>${sep(site.phones.map((p) => html`<a href="${p.href}">${p.label}</a>`))}</dd>
       </dl>
-      <p>Pisani prigovor možete podnijeti prema uputama na stranici <a href="${base}prigovori/">Prigovori</a>. Obavijest o obradi osobnih podataka: <a href="${base}#/privatnost">Privatnost i kolačići</a>.</p>
-    </main>
-  </div>
-  ${footer(base)}`;
+      ${T.company.formNote ? html`<p>${T.company.formNote}</p>` : ''}
+      <p>${raw(T.legal.note({ complaints: ctx.link('complaints'), privacy: ctx.link('privacy') }))}</p>`);
+};
 
-export const complaintsPage = (base = '../') => html`
-  <div class="legal">
-    ${header(base)}
-    <main>
-      <h1>Prigovori potrošača</h1>
-      <p class="lead">Ako ste nezadovoljni našom uslugom, možete nam podnijeti pisani prigovor.</p>
-      <h2>Kako podnijeti prigovor</h2>
+export const complaintsPage = (ctx) => {
+  const { T } = ctx, c = site.company, K = T.complaints;
+  const ec = '<a href="https://consumer-redress.ec.europa.eu/dispute-resolution-bodies" target="_blank" rel="noopener noreferrer">consumer-redress.ec.europa.eu</a>';
+  const gov = '<a href="https://gov.hr/hr/rjesavanje-sporova/556" target="_blank" rel="noopener noreferrer">gov.hr</a>';
+  return shell(ctx, html`
+      <h1>${K.h1}</h1>
+      <p class="lead">${K.lead}</p>
+      <h2>${K.howH}</h2>
       <ul>
-        <li>E-poštom: <a href="mailto:${c.email}">${c.email}</a></li>
-        <li>Poštom: ${c.shortName}, ${c.street}, ${c.postalCode} ${c.city}</li>
-        <li>Osobno u našim poslovnim prostorijama, uz prethodnu najavu na telefon ${site.phones[0].label}</li>
+        <li>${K.byEmail}: <a href="mailto:${c.email}">${c.email}</a></li>
+        <li>${K.byPost}: ${c.shortName}, ${c.street}, ${c.postalCode} ${c.city}</li>
+        <li>${K.inPerson(site.phones[0].label)}</li>
       </ul>
-      <h2>Što prigovor treba sadržavati</h2>
-      <ul>
-        <li>Vaše ime i prezime te kontakt (adresa ili e-pošta) za odgovor</li>
-        <li>Opis usluge i problema, uz datum i broj računa ili ponude ako ih imate</li>
-        <li>Što tražite (npr. ispravak, popravak, povrat novca)</li>
-      </ul>
-      <h2>Naš postupak</h2>
-      <p>Na vaš prigovor odgovorit ćemo u pisanom obliku u roku od 15 dana od dana zaprimanja, uz jasnu izjavu prihvaćamo li njegovu osnovanost. Evidenciju prigovora vodimo i čuvamo u skladu sa Zakonom o zaštiti potrošača.</p>
-      <h2>Ako spor ne riješimo</h2>
-      <p>Potrošač može pokrenuti postupak pred ovlaštenim tijelom za alternativno rješavanje potrošačkih sporova. Popis tijela objavljuje Europska komisija: <a href="https://consumer-redress.ec.europa.eu/dispute-resolution-bodies" target="_blank" rel="noopener noreferrer">consumer-redress.ec.europa.eu</a>. Više o potrošačkim pravima i rješavanju sporova: <a href="https://gov.hr/hr/rjesavanje-sporova/556" target="_blank" rel="noopener noreferrer">gov.hr</a>.</p>
-      <h2>Osobni podaci</h2>
-      <p>Podatke iz prigovora obrađujemo isključivo radi rješavanja prigovora i ispunjenja zakonskih obveza. Više u <a href="${base}#/privatnost">obavijesti o privatnosti</a>.</p>
-      <p>Podaci o tvrtki: <a href="${base}pravne-informacije/">${c.shortName}</a>.</p>
-    </main>
-  </div>
-  ${footer(base)}`;
+      <h2>${K.contentH}</h2>
+      <ul>${K.contentItems.map((i) => html`<li>${i}</li>`)}</ul>
+      <h2>${K.procH}</h2>
+      <p>${K.procP}</p>
+      <h2>${K.unH}</h2>
+      <p>${raw(K.unP(ec, gov))}</p>
+      <h2>${K.dataH}</h2>
+      <p>${raw(K.dataP(ctx.link('privacy')))}</p>
+      <p>${raw(K.companyLine(`<a href="${ctx.link('legal')}">${c.shortName}</a>`))}</p>`);
+};
