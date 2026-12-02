@@ -44,7 +44,7 @@ export const site = {
   credit: { name: 'IstraAds', href: 'https://istraads.com/' },
   year: 2026,
   // --- SEO/GEO ---
-  url: 'https://TODO-DOMENA.hr',          // ZAMIJENITI pravom domenom, pa pokrenuti: node tools/build-seo.mjs
+  url: 'https://istrainstal.com',
   locale: 'hr_HR',
   geo: { locality: 'Vižinada', region: 'Istarska županija', regionCode: 'HR-18', country: 'HR', lat: 45.33, lon: 13.76 }, // okvirna točka naselja
   areaServed: 'Istra',

@@ -30,4 +30,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://TODO-DOMENA.hr/sitemap.xml
+Sitemap: https://istrainstal.com/sitemap.xml

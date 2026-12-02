@@ -34,7 +34,7 @@ python -m http.server 8080
 
 ## Prije objave (TODO)
 
-- [ ] `site.url` u `js/data.js`: zamijeniti `https://TODO-DOMENA.hr` pa ponovno pokrenuti build
+- [x] `site.url` u `js/data.js`: postavljeno na `https://istrainstal.com`
 - [ ] `.well-known/security.txt`: pravi kontakt e-mail
 - [ ] `privatnost` (`js/views/privacy.js`): naziv, OIB i adresa voditelja obrade, e-mail za privatnost, hosting/CDN, rok čuvanja zapisa; ukloniti oznaku "radna verzija"
 - [ ] Potvrditi tekstove usluga i popis mjesta u `js/data.js`
