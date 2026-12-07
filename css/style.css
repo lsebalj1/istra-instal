@@ -5,12 +5,14 @@
     .content{padding:clamp(32px,5.3vh,68px) 0 48px clamp(24px,5vw,90px);width:43%;max-width:650px}
     .brand{display:flex;align-items:center;gap:14px;margin:0 0 clamp(30px,4.5vh,52px);font-size:clamp(44px,5.1vw,82px);font-family:Arial,Helvetica,sans-serif;font-weight:400;letter-spacing:-.035em;line-height:1;color:#3d4056;white-space:nowrap}
     .brand-mark{display:inline-block;width:8px;height:.8em;flex-shrink:0;background:#95b918;border-radius:1px;transform:skewY(-18deg)}
-    h1{font-size:clamp(34px,3.9vw,65px);font-weight:900;letter-spacing:-.045em;line-height:.98;margin:0 0 25px;color:#374e0b}
+    h1{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:clamp(34px,3.8vw,62px);font-weight:800;letter-spacing:.035em;line-height:1.05;margin:0 0 25px;color:#374e0b}
     h1 a{color:inherit;text-decoration:none}h1 a:hover{text-decoration:underline;text-underline-thickness:3px;text-underline-offset:6px}h1 a:focus-visible{outline:3px solid #546c0c;outline-offset:6px}
     h1 span{display:block}h1:after{content:"";display:block;width:58px;height:5px;background:#94ba16;margin-top:23px}
     .hero-lead{margin:0 0 22px;max-width:44ch;font:400 clamp(15px,1.15vw,18px)/1.55 "Segoe UI",Arial,sans-serif;color:#33414e}
     .services{font-family:"Segoe UI",Arial,sans-serif;padding:0;margin:0 0 30px;list-style:none;font-size:clamp(17px,1.4vw,23px);line-height:1.8;font-weight:500;letter-spacing:.005em}
-    .services li{display:flex;align-items:center;gap:11px}.services li:before{content:"";height:5px;width:5px;background:#739514;flex-shrink:0}
+    .services li{display:flex;align-items:center}
+    .services a{display:inline-flex;align-items:center;gap:11px;color:inherit;text-decoration:none}
+    .svc-ico{width:20px;height:20px;flex-shrink:0;color:#739514;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
     .contacts{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
     .phone{display:inline-flex;align-items:center;gap:12px;color:#26313c;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.9);padding:13px 20px;text-decoration:none;font-size:clamp(22px,1.8vw,28px);font-weight:700;letter-spacing:.015em;border-radius:5px;transition:background .16s,transform .16s;box-shadow:0 3px 16px rgba(44,67,85,.04)}
     .phone svg{width:19px;height:19px;stroke:#657e12;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.phone:hover{background:#fff;transform:translateY(-2px)}.phone:focus-visible{outline:3px solid #546c0c;outline-offset:4px}
@@ -73,18 +75,19 @@
 
 /* ===== Mobitel: bez fotografije — svijetla kartična podloga ===== */
 @media(max-width:640px){
-  .scene,.hero:after,.hero:before{display:none!important}
+  .scene,.hero:after{display:none!important}
   .hero{display:flex!important;flex-direction:column;position:relative;min-height:100svh;padding:0 0 26px;background:radial-gradient(120% 60% at 100% 0,#e7f1d0 0,transparent 55%),linear-gradient(180deg,#dceafa 0,#eef4fb 55%,#f6f9fb 100%)}
   .content{display:block!important;width:100%;max-width:none;padding:0 22px}
   .brand{padding:50px 0 0!important;margin:0 0 22px;font-size:clamp(40px,12vw,52px)}
-  h1{max-width:56%;margin:0 0 20px;padding:0;font-size:clamp(30px,9vw,40px)}
+  h1{max-width:56%;margin:0 0 20px;padding:0;font-size:clamp(28px,8.4vw,38px);letter-spacing:.025em}
   .hero-lead{margin:0 0 18px;max-width:none;font-size:15px;line-height:1.5}
   html[lang=de] h1{font-size:clamp(26px,7.4vw,32px)}
   .istria-location{position:absolute!important;top:88px;right:10px;left:auto;width:40%;max-width:190px;margin:0}
   .istria-location .location-label{font-size:19px}
   .services{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;list-style:none;margin:26px 0 22px;padding:0;font-size:15px;line-height:1.3}
   .services li{margin:0;padding:0}.services li:before{display:none!important}
-  .services a{display:flex;align-items:center;min-height:62px;padding:10px 14px;background:#fff;border-radius:14px;border-left:4px solid #94ba16;box-shadow:0 6px 18px rgba(39,49,59,.09);color:#27313b;font-weight:600;text-decoration:none;overflow-wrap:anywhere;hyphens:auto}
+  .services a{display:flex;align-items:center;gap:9px;min-height:62px;padding:10px 14px;background:#fff;border-radius:14px;border-left:4px solid #94ba16;box-shadow:0 6px 18px rgba(39,49,59,.09);color:#27313b;font-weight:600;text-decoration:none;overflow-wrap:anywhere;hyphens:auto}
+  .svc-ico{width:18px;height:18px}
   .contacts{padding:0!important}
   .phone{background:#fff;box-shadow:0 6px 18px rgba(39,49,59,.1)}
 }
@@ -93,4 +96,36 @@
   .services li{display:block;width:100%}
   .services a{width:100%;box-sizing:border-box;font-size:14.5px;padding:10px 12px}
   html[lang=de] .services a{font-size:13.5px}
+}
+
+/* ===== Interaktivna karta Istre i paralaks pozadine ===== */
+.istria-location .map-pin{pointer-events:auto;cursor:pointer}
+.istria-location .pin-hit{fill:transparent}
+.istria-location .pin-dot{fill:#fff;stroke:#5d780f;stroke-width:1.7;transition:transform .16s,fill .16s;transform-box:fill-box;transform-origin:center}
+.istria-location .map-pin:hover .pin-dot,.istria-location .map-pin:focus-visible .pin-dot{fill:#95b918;transform:scale(1.55)}
+.istria-location .map-pin:focus-visible{outline:none}
+.istria-location .map-route{stroke:#6e8e12;stroke-width:1.5;stroke-dasharray:3 3;pointer-events:none}
+.istria-location .map-tooltip{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid #c9d9a4;box-shadow:0 4px 14px rgba(38,49,60,.12);color:#2f4309;font:600 13px/1.3 "Segoe UI",Arial,sans-serif;white-space:nowrap;pointer-events:none}
+@keyframes hub-pulse{0%,100%{transform:scale(1);opacity:.22}50%{transform:scale(1.65);opacity:.08}}
+.istria-location .hub-pulse{transform-box:fill-box;transform-origin:center;animation:hub-pulse 3.2s ease-in-out infinite}
+@media(min-width:641px) and (prefers-reduced-motion:no-preference){
+  .scene{transform:scale(1.035) translate3d(calc(var(--px,0)*-14px),calc(var(--py,0)*-10px),0);will-change:transform}
+  .istria-location{transform:translate3d(calc(var(--px,0)*10px),calc(var(--py,0)*8px),0);will-change:transform}
+}
+@media(prefers-reduced-motion:reduce){
+  .istria-location .hub-pulse{animation:none}
+  .istria-location .pin-dot{transition:none}
+}
+
+/* ===== Svjetlosni spotlight i poveznica usluga -> pozadina ===== */
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(520px circle at var(--sx,62%) var(--sy,42%),rgba(149,185,24,.2),rgba(149,185,24,.06) 45%,transparent 72%);transition:opacity .25s}
+.hero[data-svc]:before{background:radial-gradient(560px circle at var(--sx,64%) var(--sy,40%),rgba(149,185,24,.3),rgba(149,185,24,.09) 46%,transparent 74%)}
+.hero[data-svc] .istria-location .pin-dot{fill:#95b918}
+.istria-location .map-tooltip[data-mode="svc"]{max-width:260px;white-space:normal;text-align:center;line-height:1.35;padding:6px 12px}
+@keyframes glow-breathe{0%,100%{opacity:.7}50%{opacity:1}}
+@media(max-width:640px){
+  .hero:before{z-index:0;background:radial-gradient(320px circle at 78% 18%,rgba(149,185,24,.2),transparent 72%)}
+}
+@media(max-width:640px) and (prefers-reduced-motion:no-preference){
+  .hero:before{animation:glow-breathe 5s ease-in-out infinite}
 }

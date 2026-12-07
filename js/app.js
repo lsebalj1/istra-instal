@@ -1,5 +1,6 @@
 import { createRouter } from './lib/mini.js';
 import { initConsent } from './consent-ui.js';
+import { initHeroFx } from './hero-fx.js';
 
 const routes = {
   '/':          { title: 'Istra Instal — Visinski radovi', page: 'home',       load: () => import('./views/home.js') },
@@ -9,3 +10,4 @@ const notFound = { title: 'Nije pronađeno — Istra Instal', page: 'privatnost'
 
 createRouter({ routes, notFound, outlet: document.getElementById('app') }).start();
 initConsent();
+initHeroFx();
