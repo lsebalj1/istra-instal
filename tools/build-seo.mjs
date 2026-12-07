@@ -1,13 +1,14 @@
 // Generira SEO/GEO sloj i statične stranice iz js/data.js (jedini izvor istine). Pokretanje: node tools/build-seo.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { site } = await import(join(root, 'js/data.js'));
-const homeView = (await import(join(root, 'js/views/home.js'))).default;
-const privacyView = (await import(join(root, 'js/views/privacy.js'))).default;
+const imp = (p) => import(pathToFileURL(join(root, p)).href);
+const { site } = await imp('js/data.js');
+const homeView = (await imp('js/views/home.js')).default;
+const privacyView = (await imp('js/views/privacy.js')).default;
 const home = homeView;
-const T = await import(join(root, 'tools/templates.mjs'));
+const T = await imp('tools/templates.mjs');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const write = (p, s) => { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), s); };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -147,7 +148,7 @@ const today = new Date().toISOString().slice(0, 10);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...pages].map((p) => `  <url><loc>${url}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('llms.txt', `# Istra Instal
 
-> Istra Instal je obrt iz Vižinade (Istarska županija, Hrvatska) za visinske radove, klima uređaje, elektroinstalacije, vodoinstalacije i podno grijanje. Radi u ${L0x.hr.list(site.areas.map((a) => a.loc))} i okolici.
+> Istra Instal (ISTRA INSTAL d.o.o.) je tvrtka iz Vižinade (Istarska županija, Hrvatska) za visinske radove, klima uređaje, elektroinstalacije, vodoinstalacije i podno grijanje. Radi u ${L0x.hr.list(site.areas.map((a) => a.loc))} i okolici.
 
 ## Usluge
 ${site.services.map((s) => `- [${s.name}](${url}usluge/${s.slug}/): ${s.lead}`).join('\n')}
@@ -157,6 +158,7 @@ ${site.services.map((s) => `- [${s.name}](${url}usluge/${s.slug}/): ${s.lead}`).
 
 ## Kontakt
 ${site.phones.map((p) => `- Telefon: ${p.label} (${p.href.replace('tel:', '')})`).join('\n')}
+- WhatsApp: ${site.whatsapp}
 - E-pošta: ${site.company.email}
 - Instagram: ${site.instagram}
 - Facebook: ${site.facebook}
@@ -170,6 +172,6 @@ ${site.phones.map((p) => `- Telefon: ${p.label} (${p.href.replace('tel:', '')})`
 ${['en','de','it','sl'].map((l) => `- [${L0x[l].label}](${url}${L0x[l].paths.home})`).join('\n')}
 
 ## English
-Istra Instal is a Croatian trade business based in Vižinada, Istria, offering work at height (aerial lift), air conditioning, electrical installations, plumbing and underfloor heating in ${site.areas.map((a) => a.name).join(', ')} and surrounding areas. Phone: ${phones.join(', ')}.
+Istra Instal (ISTRA INSTAL d.o.o.) is a Croatian company based in Vižinada, Istria, offering work at height (aerial lift), air conditioning, electrical installations, plumbing and underfloor heating in ${site.areas.map((a) => a.name).join(', ')} and surrounding areas. Phone: ${phones.join(', ')}.
 `);
 console.log('OK:', url, '| stranica:', pages.length + 1);

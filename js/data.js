@@ -41,6 +41,7 @@ export const site = {
   },
   instagram: 'https://www.instagram.com/istra_instal/',
   facebook: 'https://www.facebook.com/profile.php?id=61597077838680',
+  whatsapp: 'https://wa.me/385915067912',
   credit: { name: 'IstraAds', href: 'https://istraads.com/' },
   year: 2026,
   // --- SEO/GEO ---
